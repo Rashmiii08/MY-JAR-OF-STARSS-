@@ -1,0 +1,10 @@
+services:
+  - type: web
+    name: my-jar-of-stars-api
+    runtime: python
+    plan: free
+    buildCommand: pip install -r backend/requirements.txt
+    startCommand: cd backend && python init_db.py && gunicorn app:app
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.0

@@ -1,0 +1,161 @@
+.jar-page {
+  padding: 40px 0 100px;
+}
+
+.jar-page__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-bottom: 28px;
+}
+
+.jar-page__eyebrow {
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  margin-bottom: 8px;
+}
+
+.jar-page__header h1 {
+  font-size: 36px;
+}
+
+.jar-page__header-actions {
+  display: flex;
+  gap: 12px;
+}
+
+.pulse {
+  display: inline-block;
+  animation: pulse-spin 0.5s ease;
+}
+
+@keyframes pulse-spin {
+  from { transform: rotate(0deg) scale(1); }
+  50% { transform: rotate(180deg) scale(1.4); }
+  to { transform: rotate(360deg) scale(1); }
+}
+
+.jar-page__filters {
+  display: flex;
+  gap: 14px;
+  padding: 18px 20px;
+  margin-bottom: 30px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.jar-page__filters input,
+.jar-page__filters select {
+  font-family: var(--font-body);
+  font-size: 13px;
+  padding: 10px 12px;
+  border: 1px solid var(--paper-deep);
+  border-radius: 999px;
+  background: #FFFDF8;
+  color: var(--ink);
+}
+
+.jar-page__filters input[type="search"] {
+  flex: 1;
+  min-width: 180px;
+}
+
+.jar-page__clear {
+  background: none;
+  border: none;
+  color: var(--ink-soft);
+  text-decoration: underline;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.jar-page__error {
+  color: #B4483A;
+  margin-bottom: 20px;
+}
+
+.jar-page__status {
+  text-align: center;
+  color: var(--ink-soft);
+  padding: 60px 0;
+}
+
+.jar-empty {
+  text-align: center;
+  padding: 70px 30px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  color: var(--ink-soft);
+}
+
+.jar-container {
+  position: relative;
+  max-width: 420px;
+  margin: 0 auto;
+}
+
+.jar-outline {
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 16px 24px rgba(58, 50, 38, 0.15));
+}
+
+.jar-stars {
+  position: absolute;
+  top: 12%;
+  left: 12%;
+  right: 12%;
+  bottom: 6%;
+}
+
+.confirm-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(43, 42, 61, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  z-index: 120;
+}
+
+.confirm-card {
+  max-width: 360px;
+  width: 100%;
+  padding: 30px 26px;
+  text-align: center;
+}
+
+.confirm-card h3 {
+  font-size: 22px;
+  margin-bottom: 10px;
+}
+
+.confirm-card p {
+  color: var(--ink-soft);
+  font-size: 13.5px;
+  margin-bottom: 22px;
+}
+
+.confirm-card__actions {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+}
+
+@media (max-width: 640px) {
+  .jar-page__header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .jar-page__filters {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
