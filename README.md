@@ -4,7 +4,7 @@
 
 *A cozy digital jar for keeping the memories you never want to lose.*
 
-[Live Demo](#) • [Docs](./docs) • [License](./LICENSE)
+
 
 </div>
 
