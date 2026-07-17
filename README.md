@@ -80,27 +80,33 @@ Open your browser and start creating stars. 🌟
 
 ## 📁 Project Structure
 
+```
 my-jar-of-stars/
-├── backend/              Flask REST API
-│   ├── app.py            Main app + all routes
-│   ├── init_db.py        One-time DB setup
+├── backend/                    # Flask REST API
+│   ├── app.py                  # Main app + all routes
+│   ├── init_db.py              # One-time DB setup
 │   ├── requirements.txt
-│   └── uploads/          User-uploaded images
+│   ├── Procfile
+│   └── uploads/                # User-uploaded images
 │
-├── frontend/             React Vite SPA
+├── frontend/                   # React Vite SPA
 │   ├── src/
-│   │   ├── components/   Button, Hero, Star, StarModal
-│   │   ├── pages/        Home, CreateStar, Jar, NotFound
-│   │   ├── api.js        Backend API client
-│   │   └── index.css     Design tokens + global styles
-│   └── package.json
+│   │   ├── components/         # Button, Hero, Star, StarModal
+│   │   ├── pages/              # Home, CreateStar, Jar, NotFound
+│   │   ├── api.js              # Backend API client
+│   │   ├── index.css           # Design tokens + global styles
+│   │   └── main.jsx
+│   ├── index.html
+│   ├── package.json
+│   └── vite.config.js
 │
-├── database/             SQLite (created at runtime)
-├── docs/                 SRS, user stories, features, roadmap
-├── tests/                Backend pytest tests
-└── README.md
-
----
+├── database/                   # SQLite (created at runtime)
+├── docs/                       # SRS, user stories, features, roadmap
+├── tests/                      # Backend pytest tests
+├── render.yaml                 # Render deployment config
+├── README.md
+└── LICENSE
+```
 
 ## 🎨 Design
 
