@@ -1,4 +1,8 @@
-const API_URL = import.meta.env.VITE_API_URL || "http://localhost:5000";
+const API_URL =
+  import.meta.env?.MODE === "portable"
+    ? ""
+    : (import.meta.env?.VITE_API_URL || "").trim().replace(/\/+$/, "");
+export const localOnly = !API_URL;
 
 async function handleResponse(res) {
   const contentType = res.headers.get("content-type") || "";
@@ -14,12 +18,13 @@ async function handleResponse(res) {
     error.status = res.status;
     throw error;
   }
+  if (body === null) throw new Error("The journal server did not return a valid response.");
   return body;
 }
 
 export function resolveImageUrl(path) {
   if (!path) return null;
-  return `${API_URL}${path}`;
+  return localOnly ? path : `${API_URL}${path}`;
 }
 
 export async function fetchMemories() {

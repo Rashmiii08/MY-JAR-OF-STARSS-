@@ -1,248 +1,279 @@
-import { useState, useRef, useEffect } from "react";
-import { useNavigate, useLocation } from "react-router-dom";
-import { createMemory, updateMemory, resolveImageUrl, MOODS, STAR_COLORS } from "../api.js";
-import Button from "../components/Button.jsx";
+import { useEffect, useRef, useState } from "react";
+import { useNavigate, useSearchParams } from "react-router-dom";
+import { Dices, X, Feather, ImagePlus, Check, Sparkles, HardDrive } from "lucide-react";
+import { MOODS, STAR_COLORS, localOnly, resolveImageUrl } from "../api";
+import { saveEntry, errorText, dateKey } from "../journal";
+import { prompts } from "../collection";
+import Star, { Mood } from "../components/Star";
+import Button, { IconButton } from "../components/Button";
 import "./CreateStar.css";
 
-const MEMORY_LIMIT = 2000;
-const TITLE_LIMIT = 80;
+export default function CreateStar({ entries, saved, status, reload }) {
+  const [params] = useSearchParams();
+  const edit = params.get("edit");
+  const entry = entries.find((m) => m.id === Number(edit));
+  if (status !== "ready" || (edit && !entry)) {
+    const loading = status === "loading";
+    return (
+      <section className="empty">
+        <h2>
+          {loading
+            ? "Getting your paper ready…"
+            : edit && status === "ready"
+              ? "Star not found"
+              : "Couldn’t open the journal"}
+        </h2>
+        {status !== "ready" && !loading && (
+          <>
+            <p role="alert">{status}</p>
+            <Button onClick={reload}>Try again</Button>
+          </>
+        )}
+        {!loading && (
+          <Button variant="secondary" to="/jar">
+            Back to my jar
+          </Button>
+        )}
+      </section>
+    );
+  }
+  return <Editor original={entry} saved={saved} />;
+}
 
-function CreateStar() {
+function Editor({ original, saved }) {
   const navigate = useNavigate();
-  const location = useLocation();
-  const editingMemory = location.state?.memory || null;
-  const fileInputRef = useRef(null);
-
-  const [title, setTitle] = useState(editingMemory?.title || "");
-  const [memory, setMemory] = useState(editingMemory?.memory || "");
-  const [date, setDate] = useState(editingMemory?.date || "");
-  const [time, setTime] = useState(editingMemory?.time || "");
-  const [mood, setMood] = useState(editingMemory?.mood || "");
-  const [color, setColor] = useState(editingMemory?.color || STAR_COLORS[0].value);
-  const [imageFile, setImageFile] = useState(null);
-  const [imagePreview, setImagePreview] = useState(
-    editingMemory?.image ? resolveImageUrl(editingMemory.image) : null
-  );
-  const [removeExistingImage, setRemoveExistingImage] = useState(false);
-
-  const [errors, setErrors] = useState({});
+  const picker = useRef(null);
+  const [fields, setFields] = useState(() => ({
+    title: original?.title ?? "",
+    memory: original?.memory ?? "",
+    date: original?.date ?? dateKey(),
+    time: original?.time ?? "",
+    mood: original?.mood || "joyful",
+    color: original?.color || "#E0C36B",
+  }));
+  const [prompt, setPrompt] = useState(() => Math.floor(Math.random() * prompts.length));
+  const [photo, setPhoto] = useState(null);
+  const [preview, setPreview] = useState(resolveImageUrl(original?.image));
+  const [removePhoto, setRemove] = useState(false);
+  const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
-  const [submitError, setSubmitError] = useState("");
-
+  const [dirty, setDirty] = useState(false);
   useEffect(() => {
-    if (!date && !editingMemory) {
-      const today = new Date().toISOString().slice(0, 10);
-      setDate(today);
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  function handleImageChange(e) {
+    if (!photo) return;
+    const url = URL.createObjectURL(photo);
+    setPreview(url);
+    return () => URL.revokeObjectURL(url);
+  }, [photo]);
+  useEffect(() => {
+    if (!dirty || submitting) return;
+    const warn = (e) => {
+      e.preventDefault();
+      e.returnValue = "";
+    };
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [dirty, submitting]);
+  function change(key, value) {
+    setDirty(true);
+    setFields((f) => ({ ...f, [key]: value }));
+    setError("");
+  }
+  function selectPhoto(e) {
     const file = e.target.files?.[0];
+    e.target.value = "";
     if (!file) return;
-    setImageFile(file);
-    setRemoveExistingImage(false);
-    const reader = new FileReader();
-    reader.onload = () => setImagePreview(reader.result);
-    reader.readAsDataURL(file);
+    if (
+      !/^image\/(jpeg|png|gif|webp)$/.test(file.type) ||
+      !/\.(jpe?g|png|gif|webp)$/i.test(file.name)
+    ) {
+      setError("Choose a JPG, PNG, GIF or WebP photo.");
+      return;
+    }
+    if (file.size > 8_000_000) {
+      setError("Please choose a photo under 8 MB.");
+      return;
+    }
+    setError("");
+    setDirty(true);
+    setPhoto(file);
+    setRemove(false);
   }
-
-  function handleRemoveImage() {
-    setImageFile(null);
-    setImagePreview(null);
-    setRemoveExistingImage(true);
-    if (fileInputRef.current) fileInputRef.current.value = "";
+  function clearPhoto() {
+    setPhoto(null);
+    setRemove(true);
+    setDirty(true);
+    setPreview(null);
+    setError("");
   }
-
-  function validate() {
-    const next = {};
-    if (!title.trim()) next.title = "Give your memory a title.";
-    else if (title.length > TITLE_LIMIT) next.title = `Keep it under ${TITLE_LIMIT} characters.`;
-
-    if (!memory.trim()) next.memory = "Write down what happened.";
-    else if (memory.length > MEMORY_LIMIT) next.memory = `Keep it under ${MEMORY_LIMIT} characters.`;
-
-    if (!date) next.date = "Pick a date.";
-    if (!mood) next.mood = "Choose how it felt.";
-    if (!color) next.color = "Pick a color for your star.";
-
-    setErrors(next);
-    return Object.keys(next).length === 0;
-  }
-
-  async function handleSubmit(e) {
+  async function submit(e) {
     e.preventDefault();
-    setSubmitError("");
-    if (!validate()) return;
-
-    const formData = new FormData();
-    formData.append("title", title.trim());
-    formData.append("memory", memory.trim());
-    formData.append("date", date);
-    formData.append("time", time);
-    formData.append("mood", mood);
-    formData.append("color", color);
-    if (imageFile) formData.append("image", imageFile);
-    if (removeExistingImage) formData.append("remove_image", "true");
-
+    if (submitting) return;
+    const values = { ...fields, title: fields.title.trim(), memory: fields.memory.trim() };
+    if (!values.title || !values.memory) {
+      setError("Add a title and a memory before folding your star.");
+      return;
+    }
     setSubmitting(true);
+    setError("");
     try {
-      if (editingMemory) {
-        await updateMemory(editingMemory.id, formData);
-      } else {
-        await createMemory(formData);
-      }
-      navigate("/jar");
-    } catch (err) {
-      if (err.errors) setErrors(err.errors);
-      setSubmitError(err.message || "Could not save this memory.");
-    } finally {
+      const entry = await saveEntry(values, original, photo, removePhoto);
+      saved(entry, !!original);
+      navigate("/jar", { replace: true, state: { fresh: original ? null : entry.id } });
+    } catch (e) {
+      setError(errorText(e));
       setSubmitting(false);
     }
   }
-
+  function cancel() {
+    if (!dirty || window.confirm("Discard your unsaved changes?")) navigate("/jar");
+  }
   return (
-    <div className="create-star container">
-      <div className="create-star__intro">
-        <p className="create-star__eyebrow">
-          {editingMemory ? "editing a memory" : "a new memory"}
-        </p>
-        <h1>{editingMemory ? "Touch up this star" : "Fold a new star"}</h1>
-        <p className="create-star__lede">
-          Take your time. This is just for you.
+    <section className="write-page">
+      <div className="write-heading">
+        <h1>{original ? "Edit your star" : "Create a star"}</h1>
+        <p>
+          <HardDrive size={16} />
+          {localOnly ? "Saved in this browser" : "Saved on the journal server"}
         </p>
       </div>
-
-      <form className="create-star__form torn-card" onSubmit={handleSubmit} noValidate>
-        <div className="field">
-          <label htmlFor="title">Title</label>
+      <form className="editor paper" onSubmit={submit}>
+        <div className="writing">
+          <div className="when">
+            <label>
+              Date
+              <input
+                type="date"
+                value={fields.date}
+                required
+                min="0001-01-01"
+                max="9999-12-31"
+                onChange={(e) => change("date", e.target.value)}
+              />
+            </label>
+            <label>
+              Time <span>(optional)</span>
+              <input type="time" value={fields.time} onChange={(e) => change("time", e.target.value)} />
+            </label>
+          </div>
+          <label className="sr-only" htmlFor="title">
+            Title
+          </label>
           <input
             id="title"
-            type="text"
-            value={title}
-            onChange={(e) => setTitle(e.target.value)}
-            maxLength={TITLE_LIMIT}
-            placeholder="A name for this moment"
-            aria-invalid={Boolean(errors.title)}
+            className="title-input"
+            placeholder="Give this moment a name"
+            required
+            maxLength="80"
+            value={fields.title}
+            onChange={(e) => change("title", e.target.value)}
           />
-          <div className="field__footer">
-            {errors.title && <span className="field__error">{errors.title}</span>}
-            <span className="field__counter">{title.length}/{TITLE_LIMIT}</span>
-          </div>
-        </div>
-
-        <div className="field">
-          <label htmlFor="memory">Memory</label>
+          <label className="sr-only" htmlFor="memory">
+            Memory
+          </label>
           <textarea
             id="memory"
-            value={memory}
-            onChange={(e) => setMemory(e.target.value)}
-            maxLength={MEMORY_LIMIT}
-            rows={6}
-            placeholder="What happened? How did it feel?"
-            aria-invalid={Boolean(errors.memory)}
+            required
+            maxLength="2000"
+            rows="6"
+            placeholder="What do you want to remember?"
+            value={fields.memory}
+            onChange={(e) => change("memory", e.target.value)}
           />
-          <div className="field__footer">
-            {errors.memory && <span className="field__error">{errors.memory}</span>}
-            <span className="field__counter">{memory.length}/{MEMORY_LIMIT}</span>
-          </div>
-        </div>
-
-        <div className="field-row">
-          <div className="field">
-            <label htmlFor="date">Date</label>
+          <div className="writing-footer">
+            <button type="button" className="text-button" onClick={() => picker.current.click()}>
+              <ImagePlus size={18} />
+              {preview ? "Replace photo" : "Add a photo"}
+            </button>
             <input
-              id="date"
-              type="date"
-              value={date}
-              onChange={(e) => setDate(e.target.value)}
-              aria-invalid={Boolean(errors.date)}
+              ref={picker}
+              type="file"
+              hidden
+              accept="image/jpeg,image/png,image/webp,image/gif"
+              onChange={selectPhoto}
             />
-            {errors.date && <span className="field__error">{errors.date}</span>}
+            <span>{fields.memory.length} / 2000</span>
           </div>
-          <div className="field">
-            <label htmlFor="time">Time (optional)</label>
-            <input
-              id="time"
-              type="time"
-              value={time}
-              onChange={(e) => setTime(e.target.value)}
-            />
-          </div>
-        </div>
-
-        <div className="field">
-          <label>Mood</label>
-          <div className="mood-grid" role="radiogroup" aria-label="Mood">
-            {MOODS.map((m) => (
-              <button
-                type="button"
-                key={m.value}
-                className={`mood-chip ${mood === m.value ? "is-selected" : ""}`}
-                onClick={() => setMood(m.value)}
-                role="radio"
-                aria-checked={mood === m.value}
-              >
-                <span aria-hidden="true">{m.emoji}</span> {m.label}
-              </button>
-            ))}
-          </div>
-          {errors.mood && <span className="field__error">{errors.mood}</span>}
-        </div>
-
-        <div className="field">
-          <label>Star color</label>
-          <div className="color-grid" role="radiogroup" aria-label="Star color">
-            {STAR_COLORS.map((c) => (
-              <button
-                type="button"
-                key={c.value}
-                className={`color-swatch ${color === c.value ? "is-selected" : ""}`}
-                style={{ backgroundColor: c.value }}
-                onClick={() => setColor(c.value)}
-                role="radio"
-                aria-checked={color === c.value}
-                aria-label={c.label}
-                title={c.label}
-              />
-            ))}
-          </div>
-          {errors.color && <span className="field__error">{errors.color}</span>}
-        </div>
-
-        <div className="field">
-          <label htmlFor="image">Photo (optional)</label>
-          <input
-            id="image"
-            type="file"
-            accept="image/png, image/jpeg, image/gif, image/webp"
-            onChange={handleImageChange}
-            ref={fileInputRef}
-          />
-          {imagePreview && (
-            <div className="image-preview">
-              <img src={imagePreview} alt="Selected memory preview" />
-              <button type="button" className="image-preview__remove" onClick={handleRemoveImage}>
-                Remove photo
-              </button>
+          {preview && (
+            <div className="preview">
+              <img alt="Selected photo" src={preview} />
+              <IconButton label="Remove photo" onClick={clearPhoto}>
+                <X size={18} />
+              </IconButton>
             </div>
           )}
-          {errors.image && <span className="field__error">{errors.image}</span>}
+          {!original && (
+            <div className="prompt">
+              <Sparkles size={18} />
+              <span aria-live="polite">{prompts[prompt]}</span>
+              <IconButton
+                label="Another writing prompt"
+                onClick={() => setPrompt((prompt + 1) % prompts.length)}
+              >
+                <Dices size={20} />
+              </IconButton>
+            </div>
+          )}
         </div>
-
-        {submitError && <p className="form-error">{submitError}</p>}
-
-        <div className="create-star__actions">
-          <Button type="submit" variant="primary" disabled={submitting}>
-            {submitting ? "Saving..." : editingMemory ? "Save changes" : "Save star"}
-          </Button>
-          <Button to="/jar" variant="ghost">
+        <aside className="folding">
+          <div className="big-star" key={fields.color}>
+            <Star size={84} color={fields.color} tilt={-11} />
+          </div>
+          <fieldset>
+            <legend>Choose a color</legend>
+            <div className="colors">
+              {STAR_COLORS.map((c) => (
+                <label
+                  key={c.value}
+                  title={c.label}
+                  className="color-choice"
+                  style={{ "--swatch": c.value }}
+                >
+                  <input
+                    type="radio"
+                    name="color"
+                    aria-label={c.label}
+                    value={c.value}
+                    checked={fields.color === c.value}
+                    onChange={(e) => change("color", e.target.value)}
+                  />
+                  {fields.color === c.value && <Check size={17} strokeWidth={2.6} />}
+                </label>
+              ))}
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend>How did you feel?</legend>
+            <div className="mood-choices">
+              {MOODS.map((m) => (
+                <label key={m.value}>
+                  <input
+                    type="radio"
+                    name="mood"
+                    value={m.value}
+                    checked={fields.mood === m.value}
+                    onChange={(e) => change("mood", e.target.value)}
+                  />
+                  <Mood name={m.value} />
+                </label>
+              ))}
+            </div>
+          </fieldset>
+        </aside>
+        <footer className="editor-actions">
+          {error && (
+            <p className="error" role="alert">
+              {error}
+            </p>
+          )}
+          <button type="button" className="text-button" disabled={submitting} onClick={cancel}>
             Cancel
+          </button>
+          <Button type="submit" disabled={submitting}>
+            <Feather size={18} />
+            {submitting ? "Saving…" : original ? "Save changes" : "Fold into a star"}
           </Button>
-        </div>
+        </footer>
       </form>
-    </div>
+    </section>
   );
 }
-
-export default CreateStar;

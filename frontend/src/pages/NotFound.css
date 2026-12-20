@@ -1,42 +1,7 @@
-.not-found {
-  min-height: 60vh;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
+.lost {
+  display: grid;
+  justify-items: center;
+  gap: 28px;
+  padding: 18vh 1rem;
   text-align: center;
-  gap: 8px;
-  padding: 40px 24px;
-}
-
-.not-found__star {
-  width: 48px;
-  height: 48px;
-  fill: var(--marigold);
-  margin-bottom: 12px;
-  animation: not-found-spin 5s linear infinite;
-}
-
-@keyframes not-found-spin {
-  from { transform: rotate(0deg); }
-  to { transform: rotate(360deg); }
-}
-
-.not-found__eyebrow {
-  font-size: 12px;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--ink-soft);
-}
-
-.not-found h1 {
-  font-size: 34px;
-  margin: 6px 0 4px;
-}
-
-.not-found__text {
-  color: var(--ink-soft);
-  font-size: 14px;
-  margin-bottom: 22px;
-  max-width: 340px;
 }

@@ -1,92 +1,106 @@
-.modal-overlay {
-  position: fixed;
-  inset: 0;
-  background: rgba(43, 42, 61, 0.55);
-  backdrop-filter: blur(2px);
+body:has(dialog[open]) {
+  overflow: hidden;
+}
+.letter {
+  border: 0;
+  padding: 0;
+  width: min(92vw, 580px);
+  max-height: 88svh;
+  overscroll-behavior: contain;
+  animation: unfold 0.28s ease-out;
+  overflow-wrap: anywhere;
+}
+.letter::backdrop {
+  background: #0906269e;
+  backdrop-filter: blur(6px);
+}
+.letter-inner {
+  padding: clamp(22px, 4.4vw, 44px);
+  position: relative;
+}
+.letter .close {
+  position: absolute;
+  right: 16px;
+  top: 16px;
+}
+.letter .row {
+  display: flex;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+  align-items: center;
+  margin-top: 1.5rem;
+}
+.letter h2 {
+  margin: 1.35rem 0 0.9rem;
+}
+.letter-meta {
   display: flex;
   align-items: center;
-  justify-content: center;
-  padding: 24px;
-  z-index: 100;
-  animation: overlay-in 0.2s ease;
+  gap: 1.05rem;
+  color: var(--secondary);
+  font-size: 0.9rem;
+  padding-right: 36px;
 }
-
-@keyframes overlay-in {
-  from { opacity: 0; }
-  to { opacity: 1; }
+.letter p {
+  margin: 1rem 0;
+  line-height: 1.7;
 }
-
-.modal-card {
-  position: relative;
-  width: 100%;
-  max-width: 460px;
-  max-height: 88vh;
-  overflow-y: auto;
-  padding: 40px 32px 32px;
-  animation: modal-in 0.25s cubic-bezier(0.2, 0.8, 0.3, 1);
-}
-
-@keyframes modal-in {
-  from { opacity: 0; transform: translateY(14px) scale(0.98); }
-  to { opacity: 1; transform: translateY(0) scale(1); }
-}
-
-.modal-card__tape {
-  position: absolute;
-}
-
-.modal-close {
-  position: absolute;
-  top: 14px;
-  right: 16px;
-  background: none;
-  border: none;
-  font-size: 26px;
-  line-height: 1;
-  color: var(--ink-soft);
-  cursor: pointer;
-  padding: 4px;
-}
-
-.modal-close:hover {
-  color: var(--ink);
-}
-
-.modal-card__image-wrap {
-  margin: 4px 0 20px;
-  border-radius: var(--radius-paper);
-  overflow: hidden;
-  box-shadow: 0 4px 10px rgba(58, 50, 38, 0.15);
-}
-
-.modal-card__image {
-  width: 100%;
-  max-height: 260px;
-  object-fit: cover;
-}
-
-.modal-card__meta {
-  display: flex;
-  justify-content: space-between;
-  font-size: 12px;
-  color: var(--ink-soft);
-  letter-spacing: 0.03em;
-  margin-bottom: 10px;
-}
-
-.modal-card__title {
-  font-size: 30px;
-  margin-bottom: 14px;
-}
-
-.modal-card__body {
-  font-size: 14px;
-  color: var(--ink);
+.letter .memory-text {
   white-space: pre-wrap;
-  margin-bottom: 26px;
+  font-family: var(--serif);
+  font-size: 1.14rem;
+  line-height: 1.75;
+  font-weight: 370;
 }
-
-.modal-card__actions {
-  display: flex;
-  gap: 12px;
+.letter .attached {
+  display: block;
+  max-width: 100%;
+  max-height: 40svh;
+  margin: 1.5rem auto;
+  object-fit: contain;
+  border: 7px solid white;
+  box-shadow: 0 4px 12px #65352b25;
+  transform: rotate(-1deg);
+}
+.letter-actions,
+.delete-check {
+  border-top: 1px solid var(--line);
+  padding-top: 1.35rem;
+}
+.letter-actions .delete-btn {
+  margin-left: auto;
+  color: #932e43;
+}
+@keyframes unfold {
+  from {
+    transform: perspective(900px) rotateX(-12deg) scale(0.93);
+    opacity: 0;
+  }
+}
+@media print {
+  html,
+  body,
+  #root,
+  .shell,
+  body:has(dialog[open]) {
+    overflow: visible !important;
+    background: white !important;
+  }
+  .shell :is(.scenery, .sky, header, .jar-page > :not(dialog), .toast),
+  .letter :is(button, .row) {
+    display: none !important;
+  }
+  .letter[open] {
+    position: static;
+    display: block;
+    box-shadow: none;
+    width: auto;
+    margin: 0;
+    max-height: none;
+    overflow: visible;
+    border: 0;
+  }
+  .letter::backdrop {
+    background: none;
+  }
 }

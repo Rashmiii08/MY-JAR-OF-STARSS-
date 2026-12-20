@@ -1,173 +1,77 @@
-<div align="center">
+# My Jar of Stars
 
-# ✨ My Jar of Stars
+*Little moments, kept in stars.*
 
-*A cozy digital jar for keeping the memories you never want to lose.*
+![A glass jar of glowing folded stars on a desk overlooking the mountains at twilight](frontend/src/assets/night.webp)
 
+A journal where every memory becomes a folded paper star. Pick a color and a mood, tuck in a photo, then open your jar to revisit the day.
 
+## Try the journal
 
-</div>
+1. Choose **Create a star**. Add a title and a memory. The dice beside the writing prompt offers a new question.
+2. Choose a color and a mood, then **Fold into a star**.
+3. Tap a star in **My Jar** to read it, edit it or print a keepsake. Choose **Save as PDF** in the print window if your browser supports it.
+4. Search the title or text, filter by mood and date, or switch to **Timeline** to browse by month.
 
----
+**For a portfolio demo**, select **Explore a sample jar** from an empty jar, or **Try a sample** from a populated one. The ten fictional memories stay separate. Filter by *Peaceful*, shuffle the stars and choose **Surprise me**. Switch between night and day with the sun or moon. Music is optional and starts muted.
 
-## 🌟 What is this?
+## Running the project
 
-Write a memory. Pick a mood. Choose a color. Drop it into your jar as a paper star.
-Click any star to revisit it. Search. Filter by feeling or date. Keep only what matters.
+The downloadable edition includes **Open-My-Jar.html**. Extract the ZIP first, then open that file in a recent desktop browser. It contains the illustrations, fonts and app code.
 
-Built with care. No accounts. No clouds. Just you and your memories in a glass jar.
+For development, use a current Node.js LTS release with npm. From the project root run
 
----
-
-## 🛠 Tech Stack
-
-| Layer | Tech |
-|-------|------|
-| **Frontend** | React 18 (Vite) + React Router + CSS |
-| **Backend** | Python Flask + Flask-CORS |
-| **Database** | SQLite |
-| **Images** | Local upload, served from Flask |
-| **Deploy** | Vercel (frontend) + Render (backend) |
-
----
-
-## 🚀 Quick Start
-
-### Prerequisites
-- Node.js 16+ and npm
-- Python 3.8+
-
-### Local Setup
-
-**1. Backend** (terminal 1)
-```powershell
-cd backend
-python -m venv venv
-venv\Scripts\Activate.ps1
-pip install -r requirements.txt
-python init_db.py
-python app.py
-```
-→ API runs at `http://localhost:5000`
-
-**2. Frontend** (terminal 2)
-```powershell
+```sh
 cd frontend
-npm install
+npm ci
 npm run dev
 ```
-→ App runs at `http://localhost:5173`
 
-Open your browser and start creating stars. 🌟
+Open the local link printed by Vite. The default is [localhost:5173](http://localhost:5173).
 
----
+| Command in `frontend` | Result |
+| --- | --- |
+| `npm run build` | Production website in `dist/` |
+| `npm run preview` | Local preview of the production build |
+| `npm run portable` | One self-contained file in `portable/index.html` |
+| `npm test` | Frontend data and filter tests |
 
-## ✨ Features
+## Where the stars live
 
-- ✅ Create memories with title, description, date, time, mood, color, photo
-- ✅ Browse all memories as floating paper stars inside an illustrated glass jar
-- ✅ Click any star to view the full memory in a beautiful modal
-- ✅ Edit and delete memories (with confirmation)
-- ✅ Search memories by keyword
-- ✅ Filter by mood, date, or date range
-- ✅ Surprise me: Random memory button
-- ✅ Responsive design (mobile to desktop)
-- ✅ Respects `prefers-reduced-motion`
-- ✅ Form validation (client + server)
-- ✅ Character counters for inputs
+**Browser mode** is the default. IndexedDB stores text and photos in the current browser profile. No account or server is needed. The hosted site, development server, and portable file may have separate storage. Some browsers limit storage for local files or private windows.
 
----
+**Backup & restore** downloads a plain JSON copy including photos. Keep it somewhere private before changing browsers, moving the file or clearing site data. Restore adds missing entries and skips exact duplicates. A changed entry is kept separately. A backup is readable by anyone with the file.
 
-## 📁 Project Structure
+**Flask mode** is optional. For an existing local jar, use its existing database and uploads folder. Start the API from the project root in a separate terminal. On Windows PowerShell run
 
-```
-my-jar-of-stars/
-├── backend/                    # Flask REST API
-│   ├── app.py                  # Main app + all routes
-│   ├── init_db.py              # One-time DB setup
-│   ├── requirements.txt
-│   ├── Procfile
-│   └── uploads/                # User-uploaded images
-│
-├── frontend/                   # React Vite SPA
-│   ├── src/
-│   │   ├── components/         # Button, Hero, Star, StarModal
-│   │   ├── pages/              # Home, CreateStar, Jar, NotFound
-│   │   ├── api.js              # Backend API client
-│   │   ├── index.css           # Design tokens + global styles
-│   │   └── main.jsx
-│   ├── index.html
-│   ├── package.json
-│   └── vite.config.js
-│
-├── database/                   # SQLite (created at runtime)
-├── docs/                       # SRS, user stories, features, roadmap
-├── tests/                      # Backend pytest tests
-├── render.yaml                 # Render deployment config
-├── README.md
-└── LICENSE
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r backend/requirements.txt
+.\.venv\Scripts\python.exe backend/app.py
 ```
 
-## 🎨 Design
+On macOS or Linux use `.venv/bin/python` in place of the Windows Python path. Copy `frontend/.env.example` to `frontend/.env` and restart Vite. The example uses `VITE_API_URL=http://localhost:5000`. The API stores entries in `database/mystars.db` and photos in `backend/uploads/`. Switching modes does not move existing entries. A failed server connection prompts a retry. The portable build always uses browser storage.
 
-**Aesthetic:** Minimal, calm, paper-and-glass.
+The original Flask API has no user accounts or access controls. Keep it local for personal memories. Use browser mode for a public demo and keep database files, uploads, backups and secrets out of version control.
 
-- Soft cream background (`#F6F1E4`)
-- Elegant serif headings (Cormorant Garamond)
-- Typewriter body font (Space Mono)
-- Pastel star colors (rosewood, marigold, sage, periwinkle, lilac, honey)
-- Torn-paper card edges & masking tape effects
-- Floating animations & glass jar illustration
+## Publishing a portfolio demo
 
----
+Build in browser mode with `VITE_API_URL` unset. Serve the contents of `frontend/dist` from a static host. For Vercel, choose `frontend` as the project root, `npm run build` as the build command and `dist` as the output directory. Hash navigation and relative asset paths also work under a project subdirectory. Append `#/jar?sample=1` to the site URL to open the interactive demo directly.
 
-## 🧪 Testing
+## Implementation
 
-Run the backend test suite:
-```bash
-cd backend
-pip install pytest
-pytest tests/test_api.py -v
-```
+- React 18, Vite, React Router and responsive CSS
+- IndexedDB with an optional Flask and SQLite backend
+- SVG paper stars, illustrated WebP scenes and a Web Audio melody
+- Keyboard-accessible star buttons, native dialogs and reduced motion support
+- Tests for filtering, shuffling, persistence, photo retention and backup validation
 
-8 tests pass. ✅
+Run the Python tests from the project root with `python -m pytest tests/test_api.py -q` in the prepared environment.
 
----
+[Feature and API reference](docs/features.md) · [Original requirements](docs/SRS.md) · [User stories](docs/USER_STORIES.md) · [Original roadmap](docs/ROADMAP.md)
 
-## 🌐 Deployment
+## Credits
 
-### Frontend → Vercel
-1. Import this repo into Vercel
-2. Set root directory to `frontend`
-3. Add env var: `VITE_API_URL` = your backend URL
-4. Deploy
+The night, sunrise and empty jar illustrations were created for this project with AI image generation. The typefaces are Fraunces, DM Sans and Caveat. Interface icons come from Lucide. The paper stars, sparkle ornaments and jar icon are drawn with SVG.
 
-### Backend → Render
-1. Create new Web Service from this repo
-2. Use the included `render.yaml` blueprint, or set:
-   - Build: `pip install -r backend/requirements.txt`
-   - Start: `cd backend && python init_db.py && gunicorn app:app`
-3. Images stored on disk (ephemeral on free tier — add a Disk for persistence)
-
----
-
-## 📖 Documentation
-
-- [**Features**](./docs/features.md) — Data model, API routes, pages
-- [**SRS**](./docs/SRS.md) — Requirements and scope
-- [**User Stories**](./docs/USER_STORIES.md) — What users can do
-- [**Roadmap**](./docs/ROADMAP.md) — v1.1, v2 plans
-
----
-
-## 📝 License
-
-MIT — see [LICENSE](./LICENSE).
-
----
-
-<div align="center">
-
-Made for the memories worth keeping. 🌟
-
-</div>
+[MIT license](LICENSE) · [Third-party licenses](frontend/public/third-party-notices.txt)

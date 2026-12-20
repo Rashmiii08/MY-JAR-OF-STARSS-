@@ -1,35 +1,29 @@
 import { Link } from "react-router-dom";
 import "./Button.css";
 
-/**
- * Reusable button. Renders a <Link> when `to` is provided,
- * otherwise a regular <button>.
- */
-function Button({
-  children,
-  to,
-  onClick,
-  type = "button",
-  variant = "primary",
-  size = "md",
-  disabled = false,
-  className = "",
-}) {
-  const classes = `btn btn--${variant} btn--${size} ${className}`.trim();
-
-  if (to) {
-    return (
-      <Link to={to} className={classes}>
-        {children}
-      </Link>
-    );
-  }
-
-  return (
-    <button type={type} className={classes} onClick={onClick} disabled={disabled}>
+export default function Button({ to, variant = "primary", className = "", children, ...props }) {
+  const styles = "button " + variant + " " + className;
+  return to ? (
+    <Link to={to} className={styles} {...props}>
+      {children}
+    </Link>
+  ) : (
+    <button className={styles} type="button" {...props}>
       {children}
     </button>
   );
 }
 
-export default Button;
+export function IconButton({ label, children, className = "", ...props }) {
+  return (
+    <button
+      type="button"
+      title={label}
+      aria-label={label}
+      className={"icon-btn " + className}
+      {...props}
+    >
+      {children}
+    </button>
+  );
+}

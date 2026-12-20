@@ -1,9 +1,10 @@
-import { defineConfig } from 'vite'
-import react from '@vitejs/plugin-react'
+import { defineConfig } from "vite";
+import react from "@vitejs/plugin-react";
+import { viteSingleFile } from "vite-plugin-singlefile";
 
-export default defineConfig({
-  plugins: [react()],
-  server: {
-    port: 5173,
-  },
-})
+export default defineConfig(({ mode }) => ({
+  base: "./",
+  plugins: [react(), mode === "portable" && viteSingleFile()],
+  build: { outDir: mode === "portable" ? "portable" : "dist" },
+  server: { port: 5173 },
+}));

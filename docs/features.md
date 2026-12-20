@@ -1,38 +1,25 @@
-# Feature Reference — My Jar of Stars
+# My Jar of Stars feature reference
 
-## Pages
+## Screens
 
-### Home (`/`)
-Landing page with hero section, animated floating stars, glass jar
-illustration, and calls to action ("Create a Star", "Open the Jar").
+| Route | Features |
+| --- | --- |
+| `#/` | Illustrated night or day scene, clickable jar, optional Web Audio music |
+| `#/create` | Title up to 80 characters, memory up to 2,000 characters, date, optional time, eight moods, six paper colors and an optional photo |
+| `#/create?edit=ID` | Edit a saved star, keep or replace the photo, or remove it |
+| `#/jar` | Interactive stars, chronological list, full-text search, mood and date filters, shuffle, surprise and browser backups |
+| `#/timeline` | Memories grouped by month with the same filters and random selection |
+| `#/jar?sample=1` and `#/timeline?sample=1` | Read-only examples, independent of the saved collection |
 
-### Create Star (`/create`)
-Form to create or edit a memory:
-- Title (required, <=80 chars, live counter)
-- Memory (required, <=2000 chars, live counter)
-- Date (required) and time (optional)
-- Mood selector (8 moods, single choice)
-- Color selector (6 star colors, single choice)
-- Image upload with live preview and remove option
-- Client + server-side validation
+Each glass jar holds up to 14 clickable stars. Larger collections have page controls. Shuffle only changes the order inside the glass. Surprise me draws from the filtered collection across all pages. Another excludes the open memory. Clearing the filters restores the chronological order.
 
-### Jar (`/jar`)
-- Illustrated glass jar containing every memory as a colorful floating
-  paper star.
-- Click a star to open its memory in a modal.
-- Search bar (title + body).
-- Filter by mood and by exact date.
-- "Random Memory" button.
-- Edit and delete actions from within the memory modal.
-- Empty and no-results states.
+A star opens in a dialog with the full text, mood, date, optional time and photo. Press Escape to close. The print control opens the browser print dialog. Delete asks for a second confirmation.
 
-### Memory Modal
-Shown when a star is clicked or a random memory is drawn. Displays title,
-full memory text, image (if any), date, time, mood, and color, with Edit
-and Delete actions. Delete requires a confirmation step.
+## Storage
 
-### Not Found (`*`)
-Friendly 404 page that links back home.
+Browser mode stores records and embedded photo data in the `stars` store of the `my-jar-of-stars` IndexedDB database. The theme preference is stored separately in local storage. Browser backups contain a format marker and entries. Import validates the collection, generates new IDs and skips exact duplicates in a single transaction.
+
+If a Flask URL is configured, the app uses the original API instead. The SQLite schema and server endpoints below apply to that mode.
 
 ## Data Model — `memories` table
 
